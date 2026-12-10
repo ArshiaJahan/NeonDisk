@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEONDISK</title>
+  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="disk.css" />
+  <script type="module" src="disk.js" defer></script>
+</head>
+<body>
+  <div class="frame panel textured brackets">
+    <!-- Title bar (same pattern as NEONCAP's panels: logo + wordmark, tag chip, plain ✕) -->
+    <header class="titlebar" data-tauri-drag-region>
+      <div class="brand" data-tauri-drag-region>
+        <img src="assets/icon_128.png" class="logo" alt="" data-tauri-drag-region onerror="this.style.display='none'" />
+        <div class="wordmark" data-tauri-drag-region>NEON<span>DISK</span></div>
+        <span class="tag" data-tauri-drag-region>STORAGE</span>
+        <span class="title-txt" data-tauri-drag-region>Disk summary</span>
+      </div>
+      <div class="title-actions">
+        <span id="scanned" class="scanned mono"></span>
+        <button id="rescan" class="btn pad" title="Scan the selected drive again">
+          <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>
+          Rescan
+        </button>
+        <div class="win-btns">
+          <button id="w-min" class="x" title="Minimise">–</button>
+          <button id="w-max" class="x" title="Maximise">▢</button>
+          <button id="w-close" class="x close" title="Close">✕</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Drives -->
+      <section>
+        <div class="sec-title"><span class="tag">DRIVES</span></div>
+        <div id="drives" class="drives"></div>
+      </section>
+
+      <!-- Sunburst + contents -->
+      <section class="main-grid">
+        <div class="box card">
+          <div class="card-head">
+            <div class="sec-title"><span class="tag">FOLDERS</span> Biggest folders</div>
+            <div id="crumbs" class="crumbs"></div>
+          </div>
+          <div class="sun-wrap">
+            <svg id="sun" viewBox="-300 -300 600 600" aria-label="Folder sunburst"></svg>
+            <div id="tip" class="tip"></div>
+          </div>
+          <div id="legend" class="legend"></div>
+        </div>
+        <div class="box card list-card">
+          <div class="card-head">
+            <div class="sec-title"><span class="tag">INSIDE</span> <span id="inside-title">Inside</span></div>
+            <button id="open-current" class="btn sm" title="Open this folder in Explorer">Open ↗</button>
+          </div>
+          <div id="inside" class="rows"></div>
+        </div>
+      </section>
+
+      <!-- Tabs -->
+      <section class="box card">
+        <div class="seg tabs" id="tabs">
+          <button data-tab="apps" class="on">Biggest apps</button>
+          <button data-tab="types">Space by type</button>
+          <button data-tab="files">Biggest files</button>
+        </div>
+        <div id="tab-apps" class="tab on"></div>
+        <div id="tab-types" class="tab"></div>
+        <div id="tab-files" class="tab"></div>
+      </section>
+    </main>
+
+    <!-- Scan overlay -->
+    <div id="scan" class="scan hidden">
+      <div class="scan-box panel textured brackets">
+        <div class="ring"><div class="ring-inner"></div></div>
+        <div class="scan-title">SCANNING <span id="scan-root"></span></div>
+        <div class="scan-stats mono">
+          <div><b id="s-files">0</b><span>files</span></div>
+          <div><b id="s-dirs">0</b><span>folders</span></div>
+          <div><b id="s-bytes">0 B</b><span>measured</span></div>
+        </div>
+        <div class="meter"><div id="s-bar" class="meter-fill"></div><div class="meter-ticks"></div></div>
+        <div id="s-path" class="scan-path mono"></div>
+        <button id="s-cancel" class="btn magenta pad">Abort</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

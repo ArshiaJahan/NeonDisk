@@ -1,0 +1,17 @@
+{
+  "$schema": "https://github.com/ArshiaJahan/NeonTools/schemas/neontools-plugin.schema.json",
+  "manifestVersion": 1,
+  "id": "neondisk",
+  "name": "NEONDISK",
+  "tagline": "Storage summary: biggest folders, apps and files, colour-coded",
+  "version": "1.0.0",
+  "repo": "ArshiaJahan/NeonDisk",
+  "icon": "art/icon_256.png",
+  "kind": "window",
+  "launch": {
+    "windows": { "asset": "NEONDISK_{version}_x64-setup.exe", "installer": "nsis", "exe": "neondisk.exe" },
+    "macos": { "asset": "NEONDISK_{version}_aarch64.dmg", "installer": "dmg", "app": "NEONDISK.app" }
+  },
+  "permissions": ["filesystem:read"],
+  "license": "GPL-3.0-or-later"
+}
