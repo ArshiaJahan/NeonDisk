@@ -340,7 +340,7 @@ function renderFiles() {
 
 // ───────────── window chrome ─────────────
 $("w-min").onclick = () => win.minimize();
-$("w-max").onclick = () => win.toggleMaximize();
+$("w-max").onclick = () => window.__TAURI__.core.invoke("toggle_max");
 $("w-close").onclick = () => win.close();
 
 // ───────────── boot ─────────────

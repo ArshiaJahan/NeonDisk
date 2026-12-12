@@ -1,6 +1,7 @@
 // NEONDISK — neon disk usage summary. Part of NeonTools.
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+mod neondock;
 mod apps;
 mod scan;
 
@@ -344,11 +345,21 @@ fn open_uninstall() {
     }
 }
 
+/// Maximize button: fills the screen minus any docked Neon panels (NeonDock).
+#[tauri::command(async)]
+fn toggle_max(app: tauri::AppHandle) {
+    use tauri::Manager;
+    if let Some(w) = app.get_webview_window("main") {
+        neondock::toggle_max(&w);
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
+            neondock::start(app.handle(), "neondisk", "main", neondock::Kind::Window, None, None);
             // Dev/CI aid: NEONDISK_TEST=rescan clicks Rescan in the real window and reports.
             if std::env::var("NEONDISK_TEST").as_deref() == Ok("rescan") {
                 use tauri::Manager;
@@ -373,6 +384,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            toggle_max,
             drives,
             start_scan,
             cancel_scan,

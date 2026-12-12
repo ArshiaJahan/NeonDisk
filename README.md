@@ -59,6 +59,17 @@ NEONDISK is **read-only**. It never deletes, moves or changes anything. Every ac
 - **Compact results:** folders under 1 MB are folded into their parent, so a full-drive scan caches as a few MB of JSON (`%LOCALAPPDATA%\NeonDisk\scans`).
 - **Built with:** Tauri v2 (Rust + HTML/CSS/SVG), in the same neon techno/industrial style as NEONCAP.
 
+## Works with the other Neon apps
+
+The NeonTools apps can see each other's windows and arrange themselves so they never overlap. Nothing needs setting up.
+
+- **NEONREMEMBER** and **NEONCAP** sit in the **bottom-right corner, right above the taskbar**, stacked on top of each other. Whichever you opened first sits at the bottom. Close one and the others slide down. If the screen is too short for both, the newer one gets a little shorter, or moves into a second column.
+- **NEONCLIPBOARD** docks to its edge right beside that corner stack.
+- **Big windows** (NEONTASKS, NEONWORKSPACE, NEONDISK) keep out of the space those panels use. The maximize button fills only the free area, and a window that had to shrink grows back when a panel closes. Drop one next to another Neon window and it snaps alongside.
+- If you have Windows' **Text size** setting enlarged, the narrow panels zoom their contents to fit instead of cutting text off.
+
+<p align="center"><img src="docs/img/neon-docking.png" alt="Neon apps docked together: corner stack, clipboard beside it, big window making room" width="980" /></p>
+
 ## NeonTools plugin
 NEONDISK is a standalone app and also a **NeonTools** plugin. [`neontools.json`](neontools.json) tells the NeonTools sidebar how to install and launch it from this repo's releases.
 
