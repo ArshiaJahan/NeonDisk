@@ -18,6 +18,7 @@ const CATS = [
   { name: "Other", color: "#7d8b99" },
 ];
 const DIM = "#2a3540";
+const FM = /Mac/i.test(navigator.platform || navigator.userAgent) ? "Finder" : "Explorer";
 
 let drives = [];
 let cur = null;        // mount of selected drive
@@ -201,7 +202,7 @@ function renderSun() {
       const share = pct(s.size, t.size).toFixed(1);
       const title = s.kind === "dir" ? s.n.name : s.kind === "files" ? `Files directly in ${s.n.name}` : `Smaller items in ${s.n.name}`;
       const cat = s.kind === "dir" ? `<span style="color:${CATS[s.n.cat].color}">● ${CATS[s.n.cat].name}</span> · ` : "";
-      tip.innerHTML = `<b>${esc(title)}</b>${cat}${fmt(s.size)} <span class="k">· ${share}% of ${esc(t.name)}</span>${s.kind === "dir" ? `<br><span class="k">${num(s.n.files)} files · click to open</span>` : ""}`;
+      tip.innerHTML = `<b>${esc(title)}</b>${cat}${fmt(s.size)} <span class="k">· ${share}% of ${esc(t.name)}</span><br><span class="k">${s.kind === "dir" ? `${num(s.n.files)} files · click to open · ` : ""}shift-click: show in ${FM}</span>`;
       tip.classList.add("show");
     });
     el.addEventListener("mousemove", (ev) => {
@@ -216,14 +217,56 @@ function renderSun() {
       el.classList.remove("hot");
       tip.classList.remove("show");
     });
-    el.addEventListener("click", () => {
+    el.addEventListener("click", (ev) => {
+      if (ev.shiftKey) return showChunk(s);
       if (s.kind === "dir") drill(s.n.id);
+    });
+    el.addEventListener("contextmenu", (ev) => {
+      ev.preventDefault();
+      tip.classList.remove("show");
+      chunkMenu(ev, s);
     });
   });
   svg.querySelector(".center").onclick = () => {
     if (view.crumbs.length > 1) drill(view.crumbs[view.crumbs.length - 2].id);
   };
 }
+
+// ───────────── show in Explorer / Finder ─────────────
+async function pathOf(id) {
+  return invoke("node_path", { root: cur, id });
+}
+// A folder chunk is highlighted inside its parent; "loose files" / "smaller items" open the folder they live in.
+async function showChunk(s) {
+  const path = await pathOf(s.n.id);
+  if (path) invoke("reveal", { path, select: s.kind === "dir" });
+}
+function closeMenu() {
+  document.querySelector(".ctx")?.remove();
+}
+function menuAt(ev, items) {
+  closeMenu();
+  const m = document.createElement("div");
+  m.className = "ctx";
+  for (const [label, fn] of items) {
+    const b = document.createElement("button");
+    b.textContent = label;
+    b.onclick = (e) => { e.stopPropagation(); closeMenu(); fn(); };
+    m.appendChild(b);
+  }
+  document.body.appendChild(m);
+  const r = m.getBoundingClientRect();
+  m.style.left = Math.min(ev.clientX, innerWidth - r.width - 6) + "px";
+  m.style.top = Math.min(ev.clientY, innerHeight - r.height - 6) + "px";
+}
+function chunkMenu(ev, s) {
+  const items = [[`Show in ${FM}`, () => showChunk(s)]];
+  if (s.kind === "dir") items.push(["Open folder", async () => { const p = await pathOf(s.n.id); if (p) invoke("reveal", { path: p }); }], ["Look inside", () => drill(s.n.id)]);
+  menuAt(ev, items);
+}
+addEventListener("mousedown", (e) => { if (!e.target.closest(".ctx")) closeMenu(); });
+addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
+addEventListener("blur", closeMenu);
 
 function renderCrumbs() {
   $("crumbs").innerHTML = view.crumbs
@@ -265,8 +308,14 @@ function bindRows(root) {
   root.querySelectorAll(".row.click").forEach((r) => {
     r.onclick = (e) => {
       if (e.target.closest("button")) return;
+      if (e.shiftKey) return showChunk({ kind: "dir", n: { id: +r.dataset.id } });
       drill(+r.dataset.id);
     };
+    r.oncontextmenu = (e) => {
+      e.preventDefault();
+      chunkMenu(e, { kind: "dir", n: { id: +r.dataset.id } });
+    };
+    r.title = `Click to look inside · Shift-click: show in ${FM}`;
   });
   root.querySelectorAll("[data-open]").forEach((b) => {
     b.onclick = async (e) => {
@@ -279,6 +328,7 @@ function bindRows(root) {
 }
 
 $("open-current").onclick = () => view && invoke("reveal", { path: view.path });
+$("open-current").title = `Open this folder in ${FM}`;
 
 // ───────────── tabs ─────────────
 for (const b of $("tabs").querySelectorAll("button")) {

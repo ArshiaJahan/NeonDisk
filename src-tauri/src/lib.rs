@@ -317,10 +317,12 @@ fn node_path(root: String, id: u32) -> Option<String> {
 // ───────────────────────── shell ─────────────────────────
 
 #[tauri::command(async)]
-fn reveal(path: String) {
+fn reveal(path: String, select: Option<bool>) {
+    // select = true: open the parent folder with this item highlighted ("Show in Explorer").
+    let select = select.unwrap_or(false);
     #[cfg(windows)]
     {
-        if Path::new(&path).is_dir() {
+        if Path::new(&path).is_dir() && !select {
             let _ = std::process::Command::new("explorer").arg(&path).spawn();
         } else {
             let _ = std::process::Command::new("explorer").arg(format!("/select,{path}")).spawn();
@@ -328,7 +330,11 @@ fn reveal(path: String) {
     }
     #[cfg(target_os = "macos")]
     {
-        let _ = std::process::Command::new("open").args(["-R", &path]).spawn();
+        if Path::new(&path).is_dir() && !select {
+            let _ = std::process::Command::new("open").arg(&path).spawn();
+        } else {
+            let _ = std::process::Command::new("open").args(["-R", &path]).spawn();
+        }
     }
 }
 

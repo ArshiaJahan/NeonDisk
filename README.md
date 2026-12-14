@@ -25,8 +25,8 @@ Part of <b>NeonTools</b>. Windows and macOS (Apple Silicon).</p>
 | Part | What it shows |
 |---|---|
 | **Drives** | Every drive with used and free space, type (SSD/HDD/USB) and when it was last scanned. The bar is **cyan** under 70% full, **amber** at 70–90% and **magenta** above 90%. Click a drive to view or scan it. |
-| **Biggest folders** | A sunburst of the selected folder, four levels deep, sized by space and coloured by what's inside. Hover a slice for details; click to drill in. |
-| **Inside** | The folder's contents ranked by size, with **Open** to show any folder in Explorer or Finder. |
+| **Biggest folders** | A sunburst of the selected folder, four levels deep, sized by space and coloured by what's inside. Hover a slice for details; click to drill in. **Shift-click** a slice to show that folder in Explorer (Finder on Mac), or right-click it for **Show in Explorer**. |
+| **Inside** | The folder's contents ranked by size, with **Open** to show any folder in Explorer or Finder. Shift-click or right-click a row to show it in Explorer or Finder. |
 | **Biggest apps** | Installed programs and games ranked by their real size on disk (*measured*), or the installer's own estimate when the folder wasn't scanned. Steam, Epic, GOG, Xbox and Riot libraries are detected. **Uninstall…** opens Windows' Installed apps page. |
 | **Space by type** | How the drive splits across categories, as one bar plus a list. |
 | **Biggest files** | The 50 largest files, with **Open** to find each one. |
